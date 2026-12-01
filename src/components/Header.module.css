@@ -296,6 +296,12 @@
   animation: pulse 1.4s ease-in-out infinite;
 }
 
+/* Something did not refresh (e.g. the Funil photo): stays until the next refresh. */
+.errorMsg {
+  font: 700 8px Inter, sans-serif;
+  color: #ff9c9c;
+}
+
 @keyframes pulse {
   0%, 100% { opacity: 0.5; }
   50% { opacity: 1; }
