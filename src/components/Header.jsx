@@ -180,6 +180,7 @@ export default function Header({
   todayLong,
   updatedAt,
   loading,
+  refreshError,
   userEmail,
   onGoPage,
   saudePending,
@@ -294,6 +295,7 @@ export default function Header({
             <div className={styles.accountText}>
               {userEmail && <span className={styles.email}>{userEmail}</span>}
               {loading && <span className={styles.loadingMsg}>Carregando informações...</span>}
+              {!loading && refreshError && <span className={styles.errorMsg} title={refreshError}>{refreshError}</span>}
             </div>
             <div className={styles.emailMenu} data-open={menuOpen} ref={menuRef}>
               <button
