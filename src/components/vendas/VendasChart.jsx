@@ -26,7 +26,10 @@ function niceStep(range) {
 // mode each day is closed at 100% and every stage is its share of that day.
 // `format` shows the numbers (default as they are); `zoom` starts the scale near
 // the lowest total instead of zero, for series that barely move (photo counts).
-export default function VendasChart({ rows, points, mode = 'qty', format = (v) => v, zoom = false }) {
+// `refined` quiets the grid, labels only the days the total changes (plus the
+// period's highest and lowest, marked with a dot) and keeps the labels apart;
+// `outline` draws one-series charts as a line over a light area.
+export default function VendasChart({ rows, points, mode = 'qty', format = (v) => v, zoom = false, refined = false, outline = false }) {
   const [boxRef, { w: W, h: H }] = useElementSize();
   const tipRef = useRef(null);
   const [hover, setHover] = useState(null);
@@ -72,9 +75,31 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
     const lowOf = (p, k) => (k ? cum(p, k - 1) : 0);
     const lastPoint = points.at(-1);
 
-    // Days that carry value labels: spaced apart, clear of both edges.
+    // Highest and lowest total of the period (refined charts mark them).
+    const totals = points.map(totalOf);
+    let maxI = 0;
+    let minI = 0;
+    totals.forEach((v, i) => {
+      if (v > totals[maxI]) maxI = i;
+      if (v < totals[minI]) minI = i;
+    });
+    const extremeIdx = refined && !pct && n > 1 && maxI !== minI ? [maxI, minI] : [];
+
+    // Days that carry value labels: spaced apart, clear of both edges. Refined
+    // charts label only the days the total changes, away from the extremes.
     const labelIdx = [];
-    if (n === 1) labelIdx.push(0);
+    if (refined && !pct && n > 1) {
+      const placed = extremeIdx.map((i) => X(points[i]));
+      points.forEach((p, i) => {
+        if (i === n - 1 || extremeIdx.includes(i) || X(lastPoint) - X(p) <= 40) return;
+        if (i > 0 && totals[i] === totals[i - 1]) return;
+        const x = X(p);
+        if (placed.every((px) => Math.abs(px - x) >= 58)) {
+          placed.push(x);
+          labelIdx.push(i);
+        }
+      });
+    } else if (n === 1) labelIdx.push(0);
     else {
       let lastX = -999;
       points.forEach((p, i) => {
@@ -86,7 +111,7 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
     }
 
     // Where the value labels go: on the spaced-out days.
-    const spots = labelIdx.map((i) => ({ p: points[i], x: X(points[i]), total: i < n - 1 }));
+    const spots = labelIdx.map((i) => ({ p: points[i], x: refined ? Math.max(X(points[i]), L + 18) : X(points[i]), total: i < n - 1 }));
 
     // Dates on the x axis at a regular step (1, 2, 3, 5, 7... days, the smallest
     // that keeps them apart), counted back from the last day so the sequence is
@@ -128,7 +153,7 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className={styles.svg} role="img">
         {Array.from({ length: Math.round((top - yMin) / step) + 1 }, (_, i) => yMin + i * step).map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} stroke="#ece4f0" />
+            <line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} stroke={refined ? '#f3eef7' : '#ece4f0'} strokeDasharray={refined ? '2 4' : undefined} />
             <text x={L - 6} y={Y(v) + 4} textAnchor="end" className={styles.axis}>
               {pct ? `${v}%` : format(v)}
             </text>
@@ -141,8 +166,32 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
             ))
           : list.map((s, k) => {
               const edge = (fn) => points.map((p) => `${X(p)},${Y(fn(p))}`);
-              return <polygon key={s.id} fill={s.color} opacity="0.93" points={[...edge((p) => cum(p, k)), ...edge((p) => lowOf(p, k)).reverse()].join(' ')} />;
+              const area = <polygon key={s.id} fill={s.color} opacity={outline ? 0.22 : 0.93} points={[...edge((p) => cum(p, k)), ...edge((p) => lowOf(p, k)).reverse()].join(' ')} />;
+              return outline ? (
+                <g key={s.id}>
+                  {area}
+                  <polyline fill="none" stroke={s.color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" points={edge((p) => cum(p, k)).join(' ')} />
+                </g>
+              ) : (
+                area
+              );
             })}
+
+        {extremeIdx.map((i) => {
+          const p = points[i];
+          const x = X(p);
+          const high = i === maxI;
+          return (
+            <g key={`ext${i}`}>
+              <circle cx={x} cy={Y(totals[i])} r="4.5" fill="#2a2230" stroke="#fff" strokeWidth="1.5" />
+              {X(lastPoint) - x > 40 && (
+                <text x={Math.max(x, L + 24)} y={Y(totals[i]) - 9} textAnchor="middle" className={styles.total}>
+                  {high ? '▲' : '▼'} {format(totals[i])}
+                </text>
+              )}
+            </g>
+          );
+        })}
 
         {spots.map(({ p, x, total }) => {
           return (

@@ -286,3 +286,21 @@
   padding: 2px 2px 0;
   font-size: 11px;
 }
+
+/* Change over the period, in the chart header: fewer items = green. */
+.change {
+  font: 700 11px Inter, sans-serif;
+  white-space: nowrap;
+}
+
+.change[data-tone='good'] {
+  color: #3f9d78;
+}
+
+.change[data-tone='bad'] {
+  color: #d9534f;
+}
+
+.change[data-tone='flat'] {
+  color: #8a7f93;
+}
