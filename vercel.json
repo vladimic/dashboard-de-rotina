@@ -20,6 +20,10 @@
     {
       "path": "/api/vendas?snapshot=1",
       "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/notion-tasks?scope=content",
+      "schedule": "5 2 * * *"
     }
   ]
 }

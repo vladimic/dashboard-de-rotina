@@ -5,12 +5,20 @@
   min-width: 0;
 }
 
-.headWrap {
+/* The statuses, in rows of their own under the title so they never squeeze
+   the chart (there can be a dozen). */
+.legend {
+  display: flex;
   flex-wrap: wrap;
+  gap: 2px 10px;
+  padding: 2px 0 4px;
+  font: 10px Inter, sans-serif;
+  color: #5b4a63;
 }
 
-.note {
-  font: 10px Inter, sans-serif;
-  color: #8a7f93;
-  padding-top: 2px;
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
 }

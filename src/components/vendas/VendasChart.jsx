@@ -26,9 +26,8 @@ function niceStep(range) {
 // mode each day is closed at 100% and every stage is its share of that day.
 // `format` shows the numbers (default as they are); `zoom` starts the scale near
 // the lowest total instead of zero, for series that barely move (photo counts).
-// `refined` quiets the grid, labels only the days the total changes (plus the
-// period's highest and lowest, marked with a dot) and keeps the labels apart;
-// `outline` draws one-series charts as a line over a light area.
+// `refined` quiets the grid and labels only the days the total changes, kept
+// apart; `outline` draws one-series charts as a line over a light area.
 export default function VendasChart({ rows, points, mode = 'qty', format = (v) => v, zoom = false, refined = false, outline = false }) {
   const [boxRef, { w: W, h: H }] = useElementSize();
   const tipRef = useRef(null);
@@ -75,23 +74,15 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
     const lowOf = (p, k) => (k ? cum(p, k - 1) : 0);
     const lastPoint = points.at(-1);
 
-    // Highest and lowest total of the period (refined charts mark them).
     const totals = points.map(totalOf);
-    let maxI = 0;
-    let minI = 0;
-    totals.forEach((v, i) => {
-      if (v > totals[maxI]) maxI = i;
-      if (v < totals[minI]) minI = i;
-    });
-    const extremeIdx = refined && !pct && n > 1 && maxI !== minI ? [maxI, minI] : [];
 
     // Days that carry value labels: spaced apart, clear of both edges. Refined
-    // charts label only the days the total changes, away from the extremes.
+    // charts label only the days the total changes.
     const labelIdx = [];
     if (refined && !pct && n > 1) {
-      const placed = extremeIdx.map((i) => X(points[i]));
+      const placed = [];
       points.forEach((p, i) => {
-        if (i === n - 1 || extremeIdx.includes(i) || X(lastPoint) - X(p) <= 40) return;
+        if (i === n - 1 || X(lastPoint) - X(p) <= 40) return;
         if (i > 0 && totals[i] === totals[i - 1]) return;
         const x = X(p);
         if (placed.every((px) => Math.abs(px - x) >= 58)) {
@@ -176,22 +167,6 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
                 area
               );
             })}
-
-        {extremeIdx.map((i) => {
-          const p = points[i];
-          const x = X(p);
-          const high = i === maxI;
-          return (
-            <g key={`ext${i}`}>
-              <circle cx={x} cy={Y(totals[i])} r="4.5" fill="#2a2230" stroke="#fff" strokeWidth="1.5" />
-              {X(lastPoint) - x > 40 && (
-                <text x={Math.max(x, L + 24)} y={Y(totals[i]) - 9} textAnchor="middle" className={styles.total}>
-                  {high ? '▲' : '▼'} {format(totals[i])}
-                </text>
-              )}
-            </g>
-          );
-        })}
 
         {spots.map(({ p, x, total }) => {
           return (

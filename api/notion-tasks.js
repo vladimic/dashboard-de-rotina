@@ -15,6 +15,7 @@
 
 import { summarizeBacklog } from './_lib/notionBacklog.js';
 import { readContentPage, statusOptions, summarizeContent } from './_lib/notionContent.js';
+import { ownerUserId, supabaseAdmin } from './_lib/vendasSnapshot.js';
 
 const TIMEZONE = process.env.HUBSPOT_TIMEZONE || 'America/Sao_Paulo';
 const NO_PROJECT_LABEL = 'Sem Projeto';
@@ -202,6 +203,50 @@ async function fetchAllPages(token, databaseId) {
   return results;
 }
 
+// Today's photo of the Conteúdo Digital counts (status x owner) goes to
+// Supabase (the day's last photo replaces the earlier ones) and the last ~100
+// days come back as [{ day, counts: { [status]: n } }]. Never fails the request:
+// without the history the chart just has nothing to draw yet.
+async function saveContentHistory(summary, todayStr) {
+  try {
+    const supabase = supabaseAdmin();
+    const userId = ownerUserId();
+    const takenAt = new Date().toISOString();
+    const rows = summary.statuses.flatMap((s) =>
+      summary.owners.map((o) => ({ user_id: userId, day: todayStr, status: s.name, owner: o, n: s.byOwner?.[o] || 0, taken_at: takenAt })).filter((r) => r.n > 0)
+    );
+    if (rows.length) {
+      const { error } = await supabase.from('content_snapshots').upsert(rows, { onConflict: 'user_id,day,status,owner' });
+      if (error) throw new Error(error.message);
+    }
+    // Rows of today from an earlier photo (a status that emptied since).
+    await supabase.from('content_snapshots').delete().eq('user_id', userId).eq('day', todayStr).lt('taken_at', takenAt);
+
+    const since = new Date(Date.now() - 100 * 86400000).toISOString().slice(0, 10);
+    const byDay = new Map();
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase
+        .from('content_snapshots')
+        .select('day, status, n')
+        .eq('user_id', userId)
+        .gte('day', since)
+        .order('day', { ascending: true })
+        .range(from, from + 999);
+      if (error) throw new Error(error.message);
+      for (const r of data) {
+        const day = byDay.get(r.day) || {};
+        day[r.status] = (day[r.status] || 0) + r.n;
+        byDay.set(r.day, day);
+      }
+      if (data.length < 1000) break;
+    }
+    return [...byDay.entries()].map(([day, counts]) => ({ day, counts }));
+  } catch (err) {
+    console.error('Conteúdo Digital: history failed', err);
+    return [];
+  }
+}
+
 // Every task that isn't done or cancelled, whatever its deadline. The Notion
 // filter only narrows what is fetched; the status is checked again below, so
 // a renamed option can't let finished tasks through.
@@ -272,7 +317,9 @@ export default async function handler(req, res) {
       } catch (err) {
         console.error('Conteúdo Digital: could not read the Status options', err);
       }
-      res.status(200).json({ updatedAt: new Date().toISOString(), databaseId: contentDb, ...summarizeContent(pages.map(readContentPage), options) });
+      const summary = summarizeContent(pages.map(readContentPage), options);
+      const history = await saveContentHistory(summary, todayStr);
+      res.status(200).json({ updatedAt: new Date().toISOString(), databaseId: contentDb, history, ...summary });
       return;
     }
 
