@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import ChangeBadge from '../vendas/ChangeBadge';
 import VendasChart from '../vendas/VendasChart';
 import VendasTable from '../vendas/VendasTable';
 import vendas from '../vendas/Vendas.module.css';
@@ -137,6 +138,7 @@ export default function InstagramSaved({ instagram, below }) {
             ))}
           </div>
           <div className={vendas.headRight}>
+            <ChangeBadge points={points} period={period} />
             <div className={vendas.pills}>
               {MODES.map((m) => (
                 <button key={m.key} type="button" className={vendas.pill} data-on={mode === m.key} onClick={() => setMode(m.key)} title={m.key === 'qty' ? 'Quantidade de posts' : 'Percentual de cada fila (fecha em 100%)'}>
@@ -158,7 +160,7 @@ export default function InstagramSaved({ instagram, below }) {
         ) : points.length === 0 ? (
           <div className={vendas.empty}>Nenhuma importação neste período. Use o ⬆ ao lado para importar o arquivo dos posts salvos.</div>
         ) : (
-          <VendasChart rows={rows} points={points} mode={mode} />
+          <VendasChart rows={rows} points={points} mode={mode} refined />
         )}
       </div>
 

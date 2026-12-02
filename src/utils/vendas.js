@@ -51,3 +51,13 @@ export function buildFunnel(data, group, periodDays) {
 }
 
 export const fmtDay = (key) => `${key.slice(8)}/${key.slice(5, 7)}`;
+
+// Change of the total between the first and the last day of `points` (a funnel
+// photo series): { diff, pct } — pct is null when the first total is zero.
+export function totalChange(points) {
+  if (!points || points.length < 2) return null;
+  const sum = (p) => Object.values(p.stages).reduce((t, st) => t + (st?.n ?? 0), 0);
+  const first = sum(points[0]);
+  const last = sum(points.at(-1));
+  return { diff: last - first, pct: first ? ((last - first) / first) * 100 : null };
+}

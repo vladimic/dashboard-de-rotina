@@ -9,23 +9,8 @@
   flex-wrap: wrap;
 }
 
-.svg {
-  display: block;
-  position: absolute;
-  inset: 0;
-}
-
-.cat {
-  fill: #2a2230;
-  font: 11px Inter, sans-serif;
-}
-
-.val {
-  fill: #fff;
-  font: 700 10px Inter, sans-serif;
-}
-
-.total {
-  fill: #2a2230;
-  font: 700 11px Inter, sans-serif;
+.note {
+  font: 10px Inter, sans-serif;
+  color: #8a7f93;
+  padding-top: 2px;
 }

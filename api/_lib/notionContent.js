@@ -22,6 +22,7 @@ export function readContentPage(page) {
     status: props.Status?.status?.name || props.Status?.select?.name || NO_STATUS_LABEL,
     owner: props['Responsável']?.select?.name || NO_OWNER_LABEL,
     due: props['Data prevista']?.date?.start ? String(props['Data prevista'].date.start).slice(0, 10) : null,
+    created: page.created_time ? String(page.created_time).slice(0, 10) : null,
   };
 }
 
@@ -31,7 +32,7 @@ export function statusOptions(database) {
   return options.map((o) => ({ name: o.name, color: o.color || 'default' }));
 }
 
-// items: [{ id, title, status, owner, due }] -> rows by status, columns by owner.
+// items: [{ id, title, status, owner, due, created }] -> rows by status, columns by owner.
 // `options` (from statusOptions) gives the statuses to show, even empty, in
 // Notion's order; a status that only items still use is added at the end.
 export function summarizeContent(items, options = []) {
@@ -49,7 +50,7 @@ export function summarizeContent(items, options = []) {
       .filter((i) => i.status === name)
       .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999') || a.title.localeCompare(b.title, 'pt-BR'));
     const byOwner = Object.fromEntries(owners.map((o) => [o, list.filter((i) => i.owner === o).length]));
-    return { name, color: colors[name] || null, total: list.length, byOwner, items: list.map(({ id, title, owner, due }) => ({ id, title, owner, due })) };
+    return { name, color: colors[name] || null, total: list.length, byOwner, items: list.map(({ id, title, owner, due, created }) => ({ id, title, owner, due, created })) };
   });
   const byOwner = Object.fromEntries(owners.map((o) => [o, items.filter((i) => i.owner === o).length]));
   return { owners, statuses, total: items.length, byOwner };

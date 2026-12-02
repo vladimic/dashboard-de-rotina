@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ChangeBadge from '../vendas/ChangeBadge';
 import VendasChart from '../vendas/VendasChart';
 import { dateKeySaoPaulo } from '../../utils/format';
 import { buildPhotoSeries } from '../../utils/photoAlbums';
@@ -31,6 +32,7 @@ export default function PhotoHistory({ photos }) {
           ))}
         </div>
         <div className={vendas.headRight}>
+          <ChangeBadge points={points} period={period} />
           <div className={vendas.pills}>
             {PERIODS.map((d) => (
               <button key={d} type="button" className={vendas.pill} data-on={period === d} onClick={() => setPeriod(d)}>
@@ -45,7 +47,7 @@ export default function PhotoHistory({ photos }) {
       ) : points.length === 0 ? (
         <div className={vendas.empty}>Sem contagem neste período. Importe o arquivo dos álbuns (⬆ em Fotos - Álbuns).</div>
       ) : (
-        <VendasChart rows={rows} points={points} format={fmtInt} zoom />
+        <VendasChart rows={rows} points={points} format={fmtInt} zoom refined outline />
       )}
     </div>
   );
