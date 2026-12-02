@@ -77,7 +77,7 @@ function ImportDialog({ pending, saving, error, onConfirm, onCancel }) {
 // Backlog tab: saved Instagram posts waiting to be processed, by queue (Sem
 // coleção, Inbox, Post backlog) — two cards (daily chart, then the table
 // with the ⬆ import button) that sit in the Backlog tab's three-card row.
-export default function InstagramSaved({ instagram }) {
+export default function InstagramSaved({ instagram, below }) {
   const { imports, loading, error, previewDiff, save } = instagram;
   const [period, setPeriod] = useState(30);
   const [mode, setMode] = useState('qty');
@@ -186,6 +186,8 @@ export default function InstagramSaved({ instagram }) {
         )}
         {stale && <div className={styles.staleNote}>A última contagem tem mais de {STALE_AFTER_DAYS} dias: gere o arquivo de novo e importe.</div>}
       </div>
+
+      {below}
 
       {pending && <ImportDialog pending={pending} saving={saving} error={problem} onConfirm={confirm} onCancel={() => { setPending(null); setProblem(''); }} />}
     </div>
