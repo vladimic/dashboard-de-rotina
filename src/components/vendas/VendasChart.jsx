@@ -8,6 +8,7 @@ const R = 46;
 const B = 24;
 const T = 22;
 const SINGLE_BAR = 70;
+const DAY_MS = 86400000;
 const TICK_GAP = 46; // minimum px between two dates on the x axis
 const LABEL_GAP = 90; // minimum px between two days that carry value labels
 
@@ -87,19 +88,17 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
     // Where the value labels go: on the spaced-out days.
     const spots = labelIdx.map((i) => ({ p: points[i], x: X(points[i]), total: i < n - 1 }));
 
-    // Day ticks on the axis: every day with a point, thinned so two dates never
-    // touch (the first and the last are always there).
-    const tickIdx = [];
-    if (n === 1) tickIdx.push(0);
+    // Dates on the x axis at a regular step (1, 2, 3, 5, 7... days, the smallest
+    // that keeps them apart), counted back from the last day so the sequence is
+    // even and ends today.
+    const ticks = [];
+    if (n === 1) ticks.push({ x: X(points[0]), label: fmtDay(points[0].day) });
     else {
-      let lastTick = -999;
-      points.forEach((p, i) => {
-        if (i === 0 || (i < n - 1 && X(p) - lastTick >= TICK_GAP && X(lastPoint) - X(p) >= TICK_GAP)) {
-          tickIdx.push(i);
-          lastTick = X(p);
-        }
-      });
-      tickIdx.push(n - 1);
+      const pxPerDay = (W - L - R) / Math.max(1, (t1 - t0) / DAY_MS);
+      const stepDays = [1, 2, 3, 5, 7, 10, 14, 15, 30].find((d) => d * pxPerDay >= TICK_GAP) || 30;
+      for (let t = t1; t >= t0 - 1; t -= stepDays * DAY_MS) {
+        ticks.push({ x: X({ t }), label: fmtDay(new Date(t).toISOString().slice(0, 10)) });
+      }
     }
 
     // Today's values in the right margin, kept apart from each other.
@@ -169,7 +168,7 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
 
         {!pct && (
           <text x={X(lastPoint) + 2} y={Y(totalOf(lastPoint)) - 5} textAnchor="end" className={styles.total}>
-            Total {format(totalOf(lastPoint))}
+            {format(totalOf(lastPoint))}
           </text>
         )}
         {rightLabels.map(({ s, y }) => (
@@ -178,9 +177,9 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
           </text>
         ))}
 
-        {tickIdx.map((i) => (
-          <text key={i} x={X(points[i])} y={H - 6} textAnchor={n > 1 && i === n - 1 ? 'end' : n > 1 && i === 0 ? 'start' : 'middle'} className={styles.axis}>
-            {fmtDay(points[i].day)}
+        {ticks.map((tk) => (
+          <text key={tk.label} x={tk.x} y={H - 6} textAnchor="middle" className={styles.axis}>
+            {tk.label}
           </text>
         ))}
 

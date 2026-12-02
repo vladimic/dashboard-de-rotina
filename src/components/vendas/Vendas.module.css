@@ -118,9 +118,10 @@
   inset: 0;
 }
 
+/* x/y axis numbers and dates */
 .axis {
   fill: #8a7f93;
-  font: 11px Inter, sans-serif;
+  font: 10px Inter, sans-serif;
 }
 
 .lab {
