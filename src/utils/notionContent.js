@@ -9,17 +9,31 @@ const DAY = 86400000;
 const dayMs = (key) => Date.parse(`${key}T12:00:00Z`);
 const keyOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
-// Items created up to each day of the last `periodDays`, split by their
-// status today (Notion keeps no status history): { rows, points } for the
-// funnel-style chart. `statuses` comes from /api/notion-tasks?scope=content.
-export function buildContentSeries(statuses, today, periodDays) {
-  const items = statuses.flatMap((s) => s.items.map((i) => ({ status: s.name, created: i.created || '0000-00-00' })));
-  const rows = statuses.map((s) => ({ id: s.name, label: s.name, color: notionColor(s.color) }));
+// Daily photos of how many ideas sat in each Status (history from
+// /api/notion-tasks?scope=content): { rows, points } for the funnel-style
+// chart. Days without a photo repeat the previous one; nothing is drawn
+// before the first photo. A status that is gone from Notion but appears in an
+// old photo stays at the end of the stack so those days add up.
+export function buildContentSeries(statuses, history, today, periodDays) {
+  const sorted = [...(history || [])].filter((h) => h.day <= today).sort((a, b) => a.day.localeCompare(b.day));
+  const current = statuses.map((s) => ({ id: s.name, label: s.name, color: notionColor(s.color) }));
+  const known = new Set(current.map((r) => r.id));
+  const gone = [...new Set(sorted.flatMap((h) => Object.keys(h.counts)))].filter((name) => !known.has(name)).map((name) => ({ id: name, label: `${name} (removido)`, color: FALLBACK }));
+  const rows = [...current, ...gone];
+
+  const start = keyOf(dayMs(today) - (periodDays - 1) * DAY);
+  const before = [...sorted].reverse().find((h) => h.day < start);
+  const inside = sorted.filter((h) => h.day >= start);
+  const first = before ? start : inside[0]?.day;
   const points = [];
-  for (let ms = dayMs(today) - (periodDays - 1) * DAY; ms <= dayMs(today); ms += DAY) {
-    const day = keyOf(ms);
-    const stages = Object.fromEntries(statuses.map((s) => [s.name, { n: items.filter((i) => i.status === s.name && i.created <= day).length }]));
-    points.push({ day, t: ms, stages });
+  if (first) {
+    const queue = inside.slice();
+    let cur = before || null;
+    for (let ms = dayMs(first); ms <= dayMs(today); ms += DAY) {
+      const day = keyOf(ms);
+      while (queue.length && queue[0].day <= day) cur = queue.shift();
+      if (cur) points.push({ day, t: ms, stages: Object.fromEntries(rows.map((r) => [r.id, { n: cur.counts[r.id] || 0 }])) });
+    }
   }
   return { rows, points };
 }
