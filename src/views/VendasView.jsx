@@ -69,7 +69,7 @@ function Funnel({ title, group, data, period, onPeriod, mode, onMode, onRefresh,
 // cold (Remarketing, Morno, Frio) below, each with its chart and table.
 export default function VendasView({ vendas }) {
   const { data, loading, refreshing, error, refresh } = vendas;
-  const [period, setPeriod] = useState(30);
+  const [period, setPeriod] = useState(90);
   const [mode, setMode] = useState('qty');
 
   // Fill the screen under the header: the two funnels split what is left.
