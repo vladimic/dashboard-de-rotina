@@ -8,6 +8,8 @@ import styles from './PhotoHistory.module.css';
 
 const PERIODS = [7, 30, 90];
 const fmtInt = (n) => n.toLocaleString('pt-BR');
+// On the chart the counts are in thousands: 7.545 -> "7,5" (the hover keeps the exact number).
+const fmtK = (n) => (n / 1000).toFixed(1).replace('.', ',');
 
 // Backlog tab, top of the Fotos column: items (photos and videos) in the
 // library per day, in the same layout as the Funil charts (legend, period
@@ -27,7 +29,7 @@ export default function PhotoHistory({ photos }) {
           {rows.map((s) => (
             <span key={s.id}>
               <i className={vendas.dot} style={{ background: s.color }} />
-              {s.label} (fotos e vídeos)
+              {s.label} em milhares (fotos e vídeos)
             </span>
           ))}
         </div>
@@ -47,7 +49,7 @@ export default function PhotoHistory({ photos }) {
       ) : points.length === 0 ? (
         <div className={vendas.empty}>Sem contagem neste período. Importe o arquivo dos álbuns (⬆ em Fotos - Álbuns).</div>
       ) : (
-        <VendasChart rows={rows} points={points} format={fmtInt} zoom refined outline />
+        <VendasChart rows={rows} points={points} format={fmtK} formatTip={fmtInt} zoom refined outline />
       )}
     </div>
   );

@@ -24,11 +24,12 @@ function niceStep(range) {
 // sit inside the bands, the total above the stack, today's values in the
 // right margin; hovering a day lists every stage with its count. In `pct`
 // mode each day is closed at 100% and every stage is its share of that day.
-// `format` shows the numbers (default as they are); `zoom` starts the scale near
+// `format` shows the numbers on the chart (default as they are; `formatTip` is
+// the same for the hover box, so it can keep the exact value); `zoom` starts the scale near
 // the lowest total instead of zero, for series that barely move (photo counts).
 // `refined` quiets the grid and labels only the days the total changes, kept
 // apart; `outline` draws one-series charts as a line over a light area.
-export default function VendasChart({ rows, points, mode = 'qty', format = (v) => v, zoom = false, refined = false, outline = false }) {
+export default function VendasChart({ rows, points, mode = 'qty', format = (v) => v, zoom = false, refined = false, outline = false, formatTip = format }) {
   const [boxRef, { w: W, h: H }] = useElementSize();
   const tipRef = useRef(null);
   const [hover, setHover] = useState(null);
@@ -236,13 +237,13 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
                   <i className={styles.dot} style={{ background: s.color }} />
                   {s.label}
                 </span>
-                <b>{mode === 'pct' ? pctHover(st.n) : format(st.n)}</b>
+                <b>{mode === 'pct' ? pctHover(st.n) : formatTip(st.n)}</b>
               </div>
             );
           })}
           <div className={`${styles.tipRow} ${styles.tipTotal}`}>
             <span>Total</span>
-            <span>{format(totalHover)}</span>
+            <span>{formatTip(totalHover)}</span>
           </div>
         </div>
       )}
