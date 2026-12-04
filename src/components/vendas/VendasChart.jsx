@@ -4,7 +4,7 @@ import { fmtDay } from '../../utils/vendas';
 import styles from './Vendas.module.css';
 
 const L_MIN = 36;
-const R = 46;
+const R = 16; // small: today's values now sit inside the plot, not in a margin
 const B = 24;
 const T = 22;
 const SINGLE_BAR = 70;
@@ -21,7 +21,7 @@ function niceStep(range) {
 // Stacked area of deals per stage over the daily photos, drawn at the size of
 // its box. `rows` come in table order (first row = top of the stack). Values
 // sit inside the bands, the total above the stack, today's values in the
-// right margin; hovering a day lists every stage with its count. In `pct`
+// right edge; hovering a day lists every stage with its count. In `pct`
 // mode each day is closed at 100% and every stage is its share of that day.
 // `format` shows the numbers on the chart (default as they are; `formatTip` is
 // the same for the hover box, so it can keep the exact value); `zoom` starts the scale near
@@ -116,7 +116,7 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
     // Where the value labels go.
     const spots = labelIdx.map((i) => ({ p: points[i], x: refined ? Math.max(X(points[i]), L + 18) : X(points[i]), total: i < n - 1 }));
 
-    // Today's values in the right margin, kept apart from each other.
+    // Today's values at the right edge, inside the plot, kept apart from each other.
     let lastY = -99;
     const rightLabels = list.length === 1 ? [] : [...list]
       .map((s, k) => ({ s, y: (Y(lowOf(lastPoint, k)) + Y(cum(lastPoint, k))) / 2 }))
@@ -190,12 +190,12 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
         })}
 
         {!pct && (
-          <text x={X(lastPoint) + 2} y={Y(totalOf(lastPoint)) - 5} textAnchor="end" className={styles.total}>
+          <text x={X(lastPoint)} y={Y(totalOf(lastPoint)) - 5} textAnchor="end" className={styles.total}>
             {format(totalOf(lastPoint))}
           </text>
         )}
         {rightLabels.map(({ s, y }) => (
-          <text key={s.id} x={W - R + 6} y={y + 4} className={styles.end} style={{ fill: s.color }}>
+          <text key={s.id} x={X(lastPoint) - 6} y={y + 4} textAnchor="end" className={styles.lab}>
             {fmt(valueOf(lastPoint, s))}
           </text>
         ))}
