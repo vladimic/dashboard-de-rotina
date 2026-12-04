@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import VendasChart from '../components/vendas/VendasChart';
 import VendasTable from '../components/vendas/VendasTable';
-import { buildFunnel } from '../utils/vendas';
+import { buildFunnel, HOT_STACK_BASE_FIRST, stackRows } from '../utils/vendas';
 import { formatClock } from '../utils/format';
 import styles from './VendasView.module.css';
 import cardStyles from '../components/vendas/Vendas.module.css';
@@ -15,6 +15,8 @@ const MODES = [
 // One funnel: the chart (2/3) and its table (1/3).
 function Funnel({ title, group, data, period, onPeriod, mode, onMode, onRefresh, refreshing, error }) {
   const { rows, points } = buildFunnel(data, group, period);
+  // The hot chart (and its legend) stack the stages in their own order; the table keeps the funnel's.
+  const chartRows = group === 'hot' ? stackRows(rows, HOT_STACK_BASE_FIRST) : rows;
   return (
     <div className={styles.row}>
       <div className={cardStyles.card}>
@@ -23,7 +25,7 @@ function Funnel({ title, group, data, period, onPeriod, mode, onMode, onRefresh,
             <b>{title}</b> · deals por estágio
           </span>
           <div className={cardStyles.legend}>
-            {rows.map((s) => (
+            {chartRows.map((s) => (
               <span key={s.id}>
                 <i className={cardStyles.dot} style={{ background: s.color }} />
                 {s.label}
@@ -47,7 +49,7 @@ function Funnel({ title, group, data, period, onPeriod, mode, onMode, onRefresh,
             </div>
           </div>
         </div>
-        <VendasChart rows={rows} points={points} mode={mode} />
+        <VendasChart rows={chartRows} points={points} mode={mode} />
       </div>
       <div className={cardStyles.card}>
         <div className={cardStyles.head}>
