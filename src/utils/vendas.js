@@ -22,10 +22,14 @@ const dayMs = (key) => new Date(`${key}T12:00:00Z`).getTime();
 // Stages of one funnel group with their numbers, from the /api/vendas answer.
 // `periodDays` limits the chart to the last N calendar days. A stage HubSpot
 // has that isn't listed above shows up at the end of the hot funnel.
+// Stages outside the funnel (Inbox, Closed won, Closed lost): photos taken before
+// they were filtered out on the server can still carry a few such deals.
+const OUT_OF_FUNNEL = ['967209303', 'closedwon', 'closedlost'];
+
 export function buildFunnel(data, group, periodDays) {
   const known = new Set(STAGES.map((s) => s.id));
   const extra = Object.keys(data.labels || {})
-    .filter((id) => !known.has(id))
+    .filter((id) => !known.has(id) && !OUT_OF_FUNNEL.includes(id))
     .map((id) => ({ id, label: data.labels[id], group: 'hot', color: '#a9a3c9' }));
   const stages = [...STAGES, ...extra].filter((s) => s.group === group);
 
