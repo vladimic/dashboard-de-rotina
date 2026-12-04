@@ -15,7 +15,7 @@ const MODES = [
 // One funnel: the chart (2/3) and its table (1/3).
 function Funnel({ title, group, data, period, onPeriod, mode, onMode, onRefresh, refreshing, error }) {
   const { rows, points } = buildFunnel(data, group, period);
-  // The hot chart (and its legend) stack the stages in their own order; the table keeps the funnel's.
+  // The hot chart, its legend and the table list the stages in the same order (top of the stack first).
   const chartRows = group === 'hot' ? stackRows(rows, HOT_STACK_BASE_FIRST) : rows;
   return (
     <div className={styles.row}>
@@ -61,7 +61,7 @@ function Funnel({ title, group, data, period, onPeriod, mode, onMode, onRefresh,
             </button>
           </span>
         </div>
-        <VendasTable rows={rows} />
+        <VendasTable rows={chartRows} />
       </div>
     </div>
   );
