@@ -61,3 +61,17 @@ export function totalChange(points) {
   const last = sum(points.at(-1));
   return { diff: last - first, pct: first ? ((last - first) / first) * 100 : null };
 }
+
+// The hot funnel's chart stacks the stages in this order, from the base up
+// (the table keeps its own order). Stages not listed go on top.
+export const HOT_STACK_BASE_FIRST = ['1359706222', '161229354', '119117852', 'appointmentscheduled', '31614330', '31607682', 'qualifiedtobuy', 'contractsent'];
+
+// `rows` re-sorted top-first (what the chart and its legend expect) following
+// `baseFirst`; rows missing from that list keep their order, above the rest.
+export function stackRows(rows, baseFirst) {
+  const rank = (r) => {
+    const i = baseFirst.indexOf(r.id);
+    return i === -1 ? baseFirst.length : i;
+  };
+  return [...rows].sort((a, b) => rank(b) - rank(a));
+}

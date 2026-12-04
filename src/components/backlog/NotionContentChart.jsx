@@ -13,7 +13,7 @@ const PERIODS = [7, 30, 90];
 // history was turned on (Notion keeps no status history of its own).
 export default function NotionContentChart({ content }) {
   const { data, loading, error } = content;
-  const [period, setPeriod] = useState(30);
+  const [period, setPeriod] = useState(90);
   const statuses = data?.statuses || [];
   const { rows, points } = buildContentSeries(statuses, data?.history, dateKeySaoPaulo(), period);
   return (

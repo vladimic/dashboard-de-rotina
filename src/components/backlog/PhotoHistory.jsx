@@ -17,7 +17,7 @@ const fmtK = (n) => (n / 1000).toFixed(1).replace('.', ',');
 // repeat the last count.
 export default function PhotoHistory({ photos }) {
   const { history = [], loading } = photos;
-  const [period, setPeriod] = useState(30);
+  const [period, setPeriod] = useState(90);
   const { rows, points } = buildPhotoSeries(history, dateKeySaoPaulo(), period);
   return (
     <div className={`${vendas.card} ${styles.card}`}>

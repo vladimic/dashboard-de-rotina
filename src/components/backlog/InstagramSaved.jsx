@@ -80,7 +80,7 @@ function ImportDialog({ pending, saving, error, onConfirm, onCancel }) {
 // with the ⬆ import button) that sit in the Backlog tab's three-card row.
 export default function InstagramSaved({ instagram, below }) {
   const { imports, loading, error, previewDiff, save } = instagram;
-  const [period, setPeriod] = useState(30);
+  const [period, setPeriod] = useState(90);
   const [mode, setMode] = useState('qty');
   const [pending, setPending] = useState(null);
   const [saving, setSaving] = useState(false);
