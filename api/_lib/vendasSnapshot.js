@@ -65,7 +65,7 @@ export async function takeSnapshot({ force = false } = {}) {
     if (Date.now() - takenAt < MIN_GAP_MS) return { day, count: null, skipped: true };
   }
 
-  const [labels, deals] = await Promise.all([
+  const [labels, found] = await Promise.all([
     fetchStageLabels(token),
     searchAll(
       token,
@@ -86,6 +86,11 @@ export async function takeSnapshot({ force = false } = {}) {
       30
     ),
   ]);
+
+  // HubSpot's search index lags a few minutes behind edits: a deal just moved to
+  // Closed lost can still pass the NOT_IN filter above while its properties
+  // (read fresh) already say so. Those are out of the funnel: drop them.
+  const deals = found.filter((d) => !EXCLUDED_STAGE_IDS.includes(d.properties.dealstage));
 
   const takenAt = new Date().toISOString();
   const rows = deals.map((d) => ({
