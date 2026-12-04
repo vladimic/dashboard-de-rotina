@@ -27,9 +27,9 @@ export default function PhotoHistory({ photos }) {
         </span>
         <div className={vendas.legend}>
           {rows.map((s) => (
-            <span key={s.id}>
+            <span key={s.id} title="Fotos e vídeos da biblioteca, em milhares">
               <i className={vendas.dot} style={{ background: s.color }} />
-              {s.label} em milhares (fotos e vídeos)
+              {s.label} (milhares)
             </span>
           ))}
         </div>

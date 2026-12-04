@@ -1,4 +1,5 @@
 export const VERSION_HISTORY = [
+  { version: 219, date: '2026-12-04', summary: 'Gráficos: os valores de hoje (por faixa) e o total do último dia passam a ficar dentro do gráfico, junto à borda direita, em vez de numa margem fora dele (a margem direita encolheu e o gráfico ganhou largura); faixas muito finas têm o número empilhado ao lado para não se sobrepor; Fotos: a legenda ficou "Itens (milhares)" para não cobrir o título' },
   { version: 218, date: '2026-12-04', summary: 'Funil: os valores nos dias passam a ficar exatamente sobre as datas do eixo x (antes eram escolhidos por outro espaçamento e dias como 02/12 ficavam sem rótulo); cada data do eixo, de hoje para trás no mesmo passo, tem o seu número, e o último dia continua com o valor na borda' },
   { version: 217, date: '2026-12-03', summary: 'Funil: os gráficos (quente e frio) abrem com 90d como período padrão, em vez de 30d' },
   { version: 216, date: '2026-12-03', summary: 'Fotos - Itens por dia: os números do gráfico passam a ser em milhares com uma casa (7.545 vira 7,5; o eixo mostra 6,0, 8,0, 10,0...), com a legenda "Itens em milhares"; ao passar o mouse continua o valor exato' },
