@@ -410,7 +410,7 @@ export default function DashboardApp({ userId, userEmail, onSignOut }) {
         todayLong={todayLong}
         updatedAt={updatedAt}
         loading={syncing}
-        refreshError={vendas.error && vendas.data ? 'Funil não atualizou: use o ↻ do Funil' : ''}
+        refreshError={vendas.error && vendas.data ? `Funil não atualizou (${String(vendas.error).slice(0, 80)}): use o ↻ do Funil` : ''}
         userEmail={userEmail}
         onGoPage={(page) => dispatch({ type: 'GO_PAGE', page })}
         saudePending={entryPending}
@@ -418,10 +418,10 @@ export default function DashboardApp({ userId, userEmail, onSignOut }) {
         onRefreshAll={() => {
           setRefreshedAt(Date.now());
           dispatch({ type: 'REFRESH_ALL' });
-          // The HubSpot search API is rate-limited per second, so the Funil photo
-          // (many pages of searches) waits for the two HubSpot cards instead of
-          // competing with them.
-          Promise.allSettled([hubspot.refresh(), dealsWithoutTasks.refresh()]).then(() => vendas.refresh());
+          // The HubSpot search API is rate-limited per second. The Funil photo is
+          // the heaviest (many pages of searches) and the one that matters most,
+          // so it goes first, alone; the two HubSpot cards start when it is done.
+          vendas.refresh().finally(() => Promise.allSettled([hubspot.refresh(), dealsWithoutTasks.refresh()]));
           calendar.refresh();
           syncReminders();
           notion.refresh().finally(() => {

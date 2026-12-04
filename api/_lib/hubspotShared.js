@@ -58,7 +58,7 @@ function sleep(ms) {
 // Retries on HubSpot's 429 (rate limit) responses — this app fires several
 // sequential/parallel API calls per refresh, which can trip the per-second
 // limit even though total volume is small. Honors Retry-After when present.
-export async function hubspotFetch(token, path, options = {}, retriesLeft = 3) {
+export async function hubspotFetch(token, path, options = {}, retriesLeft = 5) {
   const res = await fetch(`${HUBSPOT_API}${path}`, {
     ...options,
     headers: {
@@ -70,7 +70,8 @@ export async function hubspotFetch(token, path, options = {}, retriesLeft = 3) {
 
   if (res.status === 429 && retriesLeft > 0) {
     const retryAfter = Number(res.headers.get('Retry-After'));
-    const waitMs = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 1200;
+    // Without Retry-After: 1.2s, 2.4s, 4.8s, then 4.8s (about 18s at most, inside the 30s function limit).
+    const waitMs = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : Math.min(4800, 1200 * 2 ** (5 - retriesLeft));
     await sleep(waitMs);
     return hubspotFetch(token, path, options, retriesLeft - 1);
   }
