@@ -10,7 +10,6 @@ const T = 22;
 const SINGLE_BAR = 70;
 const DAY_MS = 86400000;
 const TICK_GAP = 46; // minimum px between two dates on the x axis
-const LABEL_GAP = 90; // minimum px between two days that carry value labels
 
 // A "nice" step (1, 2, 5 x 10^k) giving about four intervals over `range`.
 function niceStep(range) {
@@ -77,8 +76,22 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
 
     const totals = points.map(totalOf);
 
-    // Days that carry value labels: spaced apart, clear of both edges. Refined
-    // charts label only the days the total changes.
+    // Dates on the x axis at a regular step (1, 2, 3, 5, 7... days, the smallest
+    // that keeps them apart), counted back from the last day so the sequence is
+    // even and ends today.
+    const ticks = [];
+    if (n === 1) ticks.push({ x: X(points[0]), label: fmtDay(points[0].day), t: points[0].t });
+    else {
+      const pxPerDay = (W - L - R) / Math.max(1, (t1 - t0) / DAY_MS);
+      const stepDays = [1, 2, 3, 5, 7, 10, 14, 15, 30].find((d) => d * pxPerDay >= TICK_GAP) || 30;
+      for (let t = t1; t >= t0 - 1; t -= stepDays * DAY_MS) {
+        ticks.push({ x: X({ t }), label: fmtDay(new Date(t).toISOString().slice(0, 10)), t });
+      }
+    }
+
+    // Days that carry value labels. Refined charts label only the days the total
+    // changes (kept apart); the others label every date of the x axis, so the
+    // labels line up with the dates below them (today has its own at the edge).
     const labelIdx = [];
     if (refined && !pct && n > 1) {
       const placed = [];
@@ -93,30 +106,15 @@ export default function VendasChart({ rows, points, mode = 'qty', format = (v) =
       });
     } else if (n === 1) labelIdx.push(0);
     else {
-      let lastX = -999;
-      points.forEach((p, i) => {
-        if (i > 0 && i < n - 1 && X(p) - lastX >= LABEL_GAP && X(p) >= L + 30 && X(lastPoint) - X(p) >= 70) {
-          labelIdx.push(i);
-          lastX = X(p);
-        }
+      const byT = new Map(points.map((p, i) => [p.t, i]));
+      ticks.forEach((tk) => {
+        const i = byT.get(tk.t);
+        if (i != null && i < n - 1 && tk.x >= L + 12) labelIdx.push(i);
       });
     }
 
-    // Where the value labels go: on the spaced-out days.
+    // Where the value labels go.
     const spots = labelIdx.map((i) => ({ p: points[i], x: refined ? Math.max(X(points[i]), L + 18) : X(points[i]), total: i < n - 1 }));
-
-    // Dates on the x axis at a regular step (1, 2, 3, 5, 7... days, the smallest
-    // that keeps them apart), counted back from the last day so the sequence is
-    // even and ends today.
-    const ticks = [];
-    if (n === 1) ticks.push({ x: X(points[0]), label: fmtDay(points[0].day) });
-    else {
-      const pxPerDay = (W - L - R) / Math.max(1, (t1 - t0) / DAY_MS);
-      const stepDays = [1, 2, 3, 5, 7, 10, 14, 15, 30].find((d) => d * pxPerDay >= TICK_GAP) || 30;
-      for (let t = t1; t >= t0 - 1; t -= stepDays * DAY_MS) {
-        ticks.push({ x: X({ t }), label: fmtDay(new Date(t).toISOString().slice(0, 10)) });
-      }
-    }
 
     // Today's values in the right margin, kept apart from each other.
     let lastY = -99;
