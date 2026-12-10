@@ -49,14 +49,13 @@ function MetricTile({ metric }) {
   );
 }
 
-export default function SummaryStrip({ page, counts, saude, lists, dayProgressPercent }) {
+export default function SummaryStrip({ page, counts, saude, lists, dayProgressPercent, habitos }) {
   const isSaude = page === 'saude';
 
   return (
     <div className={styles.strip} data-page={page}>
       <div className={styles.hojeGroup} data-dim={isSaude}>
         <div className={styles.kpiScroll}>
-          <StatCard title="Meu Dia" value={counts.meuDiaCount} className={styles.hojeCard} done={counts.meuDiaCount === 0} />
           <StatCard title="Lembretes" value={lists.lembretesTotal} className={styles.hojeCard} done={lists.lembretesTotal === 0} />
           <StatCard title="Notion" value={lists.notionTotal} className={styles.hojeCard} done={lists.notionTotal === 0} />
           <StatCard title="HubSpot" value={counts.hubspotTotal} className={styles.hojeCard} done={counts.hubspotTotal === 0} />
@@ -64,7 +63,7 @@ export default function SummaryStrip({ page, counts, saude, lists, dayProgressPe
             <div className={styles.geralTop}>
               <div className={styles.geralTitle}>Geral</div>
               <div className={styles.geralSubtotal}>
-                {counts.meuDiaCount + lists.lembretesTotal + lists.notionTotal + counts.hubspotTotal}
+                {lists.lembretesTotal + lists.notionTotal + counts.hubspotTotal}
               </div>
             </div>
             <div className={styles.geralBottom}>
@@ -79,10 +78,25 @@ export default function SummaryStrip({ page, counts, saude, lists, dayProgressPe
               <div className={styles.geralValue}>{counts.geralTotal}</div>
             </div>
           </div>
+          <div className={`${styles.geralCard} ${styles.habitCard}`} title={`Hábitos de hoje: ${habitos.total - habitos.pend} de ${habitos.total} marcados, ${habitos.pend} abertos (não entram no Geral)`}>
+            <div className={styles.geralTop}>
+              <div className={styles.geralTitle}>Hábitos</div>
+            </div>
+            <div className={styles.geralBottom}>
+              <div
+                className={styles.geralRing}
+                style={{
+                  background: `conic-gradient(#8fd9b6 ${habitos.percent * 3.6}deg, rgba(255,255,255,0.18) 0deg)`,
+                }}
+              >
+                <div className={styles.geralRingInner}>{habitos.percent}%</div>
+              </div>
+              <div className={styles.geralValue}>{habitos.pend}</div>
+            </div>
+          </div>
           <StatCard title="Starting" value={counts.manhaPend} className={styles.hojeCard} done={counts.manhaPend === 0} />
-          <StatCard title="Ending" value={counts.noitePend} className={styles.hojeCard} done={counts.noitePend === 0} />
+          <StatCard title="Ending" value={counts.endingPend} className={styles.hojeCard} done={counts.endingPend === 0} tip="Ending Day + Durante o Dia" />
           <StatCard title="TickTick" value={lists.ticktickTotal} className={styles.hojeCard} done={lists.ticktickTotal === 0} />
-          <StatCard title="Hábitos" value={counts.habitosPend} className={styles.hojeCard} done={counts.habitosPend === 0} />
         </div>
       </div>
 

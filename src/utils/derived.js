@@ -85,33 +85,25 @@ export function computeAgenda(state, calendarData) {
   };
 }
 
-export function computeCounts(state, hubspotTotal = 0, remindersTotal = 0, notionTotal = 0, ticktickTotal = 0, habitosPend = 0) {
+export function computeCounts(state, hubspotTotal = 0, remindersTotal = 0, notionTotal = 0, ticktickTotal = 0) {
   const manhaPend = state.manha.filter((m) => !m.done).length;
-  const noitePend = state.noite.filter((m) => !m.done).length;
-  const noiteTotal = state.noite.length;
-  // "Meu Dia" counts the notes plus what is still open in "Durante o Dia".
+  // "Durante o Dia" counts with the Ending Day number (one header card for both).
   const diaPend = (state.dia || []).filter((m) => !m.done).length;
   const diaTotal = (state.dia || []).length;
-  const meuDiaCount = state.notes.length + diaPend;
-  const geralTotal =
-    meuDiaCount +
-    manhaPend +
-    noitePend +
-    hubspotTotal +
-    remindersTotal +
-    ticktickTotal +
-    notionTotal +
-    habitosPend;
+  const noitePend = state.noite.filter((m) => !m.done).length;
+  const noiteTotal = state.noite.length;
+  const endingPend = noitePend + diaPend;
+  // Geral: what must be done today. Meu Dia (plain notes) and Hábitos are out.
+  const geralTotal = manhaPend + endingPend + hubspotTotal + remindersTotal + ticktickTotal + notionTotal;
   return {
-    meuDiaCount,
     manhaTotal: state.manha.length,
     manhaPend,
     noiteTotal,
     noitePend,
     diaPend,
     diaTotal,
+    endingPend,
     hubspotTotal,
-    habitosPend,
     geralTotal,
   };
 }

@@ -198,8 +198,20 @@
      so centering content in .geralTop lines up with .card's own centered
      title+value the same way it does for every card in row 1. */
   grid-template-rows: 1fr 1fr;
+  /* One column as wide as the card (without this the track grows to fit the
+     content and pushes it past the card's edge). */
+  grid-template-columns: minmax(0, 1fr);
   row-gap: 7px;
   padding: 5px 9px;
+}
+
+/* Hábitos: same shape as Geral, its own color (it is not part of Geral). */
+.habitCard {
+  background: #4a6b63;
+}
+
+.habitCard .geralRingInner {
+  background: #4a6b63;
 }
 
 .geralTitle {
