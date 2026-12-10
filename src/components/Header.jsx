@@ -8,8 +8,8 @@ import styles from './Header.module.css';
 const TABS = [
   { key: 'hoje', label: 'Hoje' },
   { key: 'vendas', label: 'Funil' },
-  { key: 'saude', label: 'Saúde' },
   { key: 'backlog', label: 'Backlog' },
+  { key: 'saude', label: 'Saúde' },
 ];
 
 const USD_PERIODS = [
