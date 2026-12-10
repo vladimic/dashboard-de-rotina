@@ -79,8 +79,8 @@ export default function GroupedTaskCard({
             </a>
           )}
           {webLink && (
-            <a href={webLink.href} target="_blank" rel="noreferrer" className={styles.extraLink} title={webLink.title}>
-              ↗ web
+            <a href={webLink.href} target="_blank" rel="noreferrer" className={styles.extraLink} title={webLink.title} aria-label={webLink.title}>
+              ↗
             </a>
           )}
           {groups.length > 0 && (
