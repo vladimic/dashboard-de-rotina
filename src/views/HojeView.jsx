@@ -12,7 +12,10 @@ import {
   FANTASTICAL_APP_URL,
   REMINDERS_APP_URL,
   NOTION_WEEKLY_APP_URL,
+  NOTION_WEEKLY_WEB_URL,
+  REMINDERS_WEB_URL,
   TICKTICK_APP_URL,
+  TICKTICK_WEB_URL,
 } from '../utils/format';
 import styles from './HojeView.module.css';
 
@@ -191,6 +194,7 @@ export default function HojeView({
             href: REMINDERS_APP_URL,
             title: 'Abrir o app Lembretes',
           }}
+          webLink={{ href: REMINDERS_WEB_URL, title: 'Abrir os Lembretes no navegador (iCloud)' }}
         />
         <GroupedTaskCard
           appName="TickTick"
@@ -206,6 +210,7 @@ export default function HojeView({
             href: TICKTICK_APP_URL,
             title: 'Abrir o app do TickTick',
           }}
+          webLink={{ href: TICKTICK_WEB_URL, title: 'Abrir o TickTick no navegador' }}
         />
         <GroupedTaskCard
           appName="Notion"
@@ -221,6 +226,7 @@ export default function HojeView({
             href: NOTION_WEEKLY_APP_URL,
             title: 'Abrir a visão semanal "Todas as Atividades" no app do Notion',
           }}
+          webLink={{ href: NOTION_WEEKLY_WEB_URL, title: 'Abrir "Todas as Atividades" do Notion no navegador' }}
         />
       </div>
     </div>
