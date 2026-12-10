@@ -85,7 +85,7 @@ export function computeAgenda(state, calendarData) {
   };
 }
 
-export function computeCounts(state, hubspotTotal = 0, remindersTotal = 0, notionTotal = 0, ticktickTotal = 0) {
+export function computeCounts(state, hubspotTotal = 0, remindersTotal = 0, notionTotal = 0) {
   const manhaPend = state.manha.filter((m) => !m.done).length;
   // "Durante o Dia" counts with the Ending Day number (one header card for both).
   const diaPend = (state.dia || []).filter((m) => !m.done).length;
@@ -93,8 +93,10 @@ export function computeCounts(state, hubspotTotal = 0, remindersTotal = 0, notio
   const noitePend = state.noite.filter((m) => !m.done).length;
   const noiteTotal = state.noite.length;
   const endingPend = noitePend + diaPend;
-  // Geral: what must be done today. Meu Dia (plain notes) and Hábitos are out.
-  const geralTotal = manhaPend + endingPend + hubspotTotal + remindersTotal + ticktickTotal + notionTotal;
+  // "Tarefas" (kept as geralTotal: the day-progress ring and the app icon badge
+  // read it): the day's mandatory work — Lembretes + Notion + HubSpot. Starting,
+  // Ending and TickTick are Marcos (checks) and Hábitos has its own card.
+  const geralTotal = hubspotTotal + remindersTotal + notionTotal;
   return {
     manhaTotal: state.manha.length,
     manhaPend,
