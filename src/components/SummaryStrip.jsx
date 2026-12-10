@@ -56,8 +56,8 @@ export default function SummaryStrip({ page, counts, saude, lists, dayProgressPe
     <div className={styles.strip} data-page={page}>
       <div className={styles.hojeGroup} data-dim={isSaude}>
         <div className={styles.kpiScroll}>
+          <StatCard title="Starting" value={counts.manhaPend} className={styles.hojeCard} done={counts.manhaPend === 0} />
           <StatCard title="Lembretes" value={lists.lembretesTotal} className={styles.hojeCard} done={lists.lembretesTotal === 0} />
-          <StatCard title="Notion" value={lists.notionTotal} className={styles.hojeCard} done={lists.notionTotal === 0} />
           <StatCard title="HubSpot" value={counts.hubspotTotal} className={styles.hojeCard} done={counts.hubspotTotal === 0} />
           <div className={styles.geralCard}>
             <div className={styles.geralTop}>
@@ -94,8 +94,8 @@ export default function SummaryStrip({ page, counts, saude, lists, dayProgressPe
               <div className={styles.geralValue}>{habitos.pend}</div>
             </div>
           </div>
-          <StatCard title="Starting" value={counts.manhaPend} className={styles.hojeCard} done={counts.manhaPend === 0} />
           <StatCard title="Ending" value={counts.endingPend} className={styles.hojeCard} done={counts.endingPend === 0} tip="Ending Day + Durante o Dia" />
+          <StatCard title="Notion" value={lists.notionTotal} className={styles.hojeCard} done={lists.notionTotal === 0} />
           <StatCard title="TickTick" value={lists.ticktickTotal} className={styles.hojeCard} done={lists.ticktickTotal === 0} />
         </div>
       </div>
