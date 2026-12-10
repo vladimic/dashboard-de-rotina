@@ -224,9 +224,16 @@ export default function DashboardApp({ userId, userEmail, onSignOut }) {
     hubspot.vencidas + hubspot.hoje + dealsWithoutTasks.total,
     reminders.total,
     notion.total,
-    ticktick.total,
-    habitTracker.bons.pend + habitTracker.ruins.pend
+    ticktick.total
   );
+  // Hábitos: own header card (not part of Geral): what is still open today and the share already marked.
+  const habitosPend = habitTracker.bons.pend + habitTracker.ruins.pend;
+  const habitosTotal = habitTracker.bons.total + habitTracker.ruins.total;
+  const habitos = {
+    pend: habitosPend,
+    total: habitosTotal,
+    percent: habitosTotal ? Math.round(((habitosTotal - habitosPend) / habitosTotal) * 100) : 0,
+  };
   useAppBadge(counts.geralTotal);
 
   // Geral and the progress bar stay frozen at their last stable values while
@@ -457,6 +464,7 @@ export default function DashboardApp({ userId, userEmail, onSignOut }) {
           notionTotal: notion.total,
         }}
         dayProgressPercent={dayProgressPercent}
+        habitos={habitos}
       />
 
       {state.page === 'hoje' && (
