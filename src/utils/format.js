@@ -52,6 +52,11 @@ export const NOTION_WEEKLY_APP_URL =
 // TickTick for Mac/iOS registers this URL scheme to launch the app.
 export const TICKTICK_APP_URL = 'ticktick://';
 
+// The same three places in the browser (the "↗ web" links of the Hoje cards).
+export const REMINDERS_WEB_URL = 'https://www.icloud.com/reminders';
+export const TICKTICK_WEB_URL = 'https://ticktick.com/webapp/';
+export const NOTION_WEEKLY_WEB_URL = 'https://www.notion.so/Todas-as-Atividades-30a05418964481c7a8ecd45e4dad4ebc';
+
 export function hourFloatInAgendaTZ(date) {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: AGENDA_TIMEZONE,

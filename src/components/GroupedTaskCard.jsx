@@ -35,6 +35,7 @@ export default function GroupedTaskCard({
   onRefresh,
   updatedLabel,
   extraLink,
+  webLink,
 }) {
   const [collapsed, setCollapsed] = useState({});
   const allCollapsed = groups.length > 0 && groups.every((g) => collapsed[g.projectLabel]);
@@ -75,6 +76,11 @@ export default function GroupedTaskCard({
           {extraLink && (
             <a href={extraLink.href} className={styles.extraLink} title={extraLink.title}>
               {extraLink.label}
+            </a>
+          )}
+          {webLink && (
+            <a href={webLink.href} target="_blank" rel="noreferrer" className={styles.extraLink} title={webLink.title}>
+              ↗ web
             </a>
           )}
           {groups.length > 0 && (
