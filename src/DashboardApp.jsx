@@ -223,8 +223,7 @@ export default function DashboardApp({ userId, userEmail, onSignOut }) {
     state,
     hubspot.vencidas + hubspot.hoje + dealsWithoutTasks.total,
     reminders.total,
-    notion.total,
-    ticktick.total
+    notion.total
   );
   // Hábitos: own header card (not part of Geral): what is still open today and the share already marked.
   const habitosPend = habitTracker.bons.pend + habitTracker.ruins.pend;

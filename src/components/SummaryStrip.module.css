@@ -6,8 +6,8 @@
 
 .hojeGroup {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  grid-auto-rows: auto;
+  /* Tarefas | Marcos | Hábitos: the three big cards share the group's width. */
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.5fr) minmax(0, 0.9fr);
   gap: 7px;
   flex: 1;
   border: 1px solid rgba(91, 74, 99, 0.18);
@@ -129,24 +129,8 @@
   gap: 3px;
 }
 
-.hojeCard {
-  /* Title and number on one line, so the strip is one card-line tall. */
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  box-shadow: 0 1px 3px rgba(91, 74, 99, 0.1);
-}
-
 .saudeCard {
   box-shadow: 0 1px 3px rgba(63, 107, 87, 0.1);
-}
-
-/* A block with nothing pending: 3px mint outline, in the same #8fd9b6
-   already used for "done" states (habit checkmarks, the Geral ring). */
-.cardDone {
-  padding: 2px 6px;
-  border: 3px solid #8fd9b6;
 }
 
 .cardTitle {
@@ -156,10 +140,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.hojeCard .cardTitle {
-  font: var(--fs-card-title);
 }
 
 .saudeCard .cardTitle {
@@ -184,60 +164,65 @@
   color: #7fa693;
 }
 
-.geralCard {
-  grid-row: span 2;
+/* ---- Hoje header: Tarefas, Marcos, Hábitos ---- */
+.bigCard {
   min-width: 0;
-  background: #5b4a63;
   border-radius: 12px;
-  padding: 7px 9px;
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
   box-shadow: 0 1px 3px rgba(91, 74, 99, 0.1);
-  display: grid;
-  /* Splitting into two equal tracks with the same row-gap as .hojeGroup's
-     grid makes each track exactly as tall as one row of stat cards (their
-     combined height + the gap between them, minus this same gap, halved) —
-     so centering content in .geralTop lines up with .card's own centered
-     title+value the same way it does for every card in row 1. */
-  grid-template-rows: 1fr 1fr;
-  /* One column as wide as the card (without this the track grows to fit the
-     content and pushes it past the card's edge). */
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 7px;
-  padding: 5px 9px;
 }
 
-/* Hábitos: same shape as Geral, its own color (it is not part of Geral). */
-.habitCard {
+.tarefasCard {
+  background: #5b4a63;
+  color: #fff;
+}
+
+.habitosCard {
   background: #4a6b63;
+  color: #fff;
 }
 
-.habitCard .geralRingInner {
-  background: #4a6b63;
+.bigTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
-.geralTitle {
+.bigTitle {
   font: 600 14px Inter, sans-serif;
   line-height: 1;
-  color: #fff;
+  white-space: nowrap;
+}
+
+/* The number sits next to the title, not on a line of its own. */
+.bigNum {
+  font: 700 26px Inter, sans-serif;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bigTop .ring {
+  margin-left: auto;
+}
+
+.bigDetail {
+  font: 500 10px Inter, sans-serif;
+  opacity: 0.92;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.geralTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+.bigDetail b {
+  font-weight: 700;
 }
 
-.geralBottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.geralRing {
+.ring {
   position: relative;
   width: 30px;
   height: 30px;
@@ -245,11 +230,10 @@
   flex: none;
 }
 
-.geralRingInner {
+.ringInner {
   position: absolute;
   inset: 3px;
   border-radius: 50%;
-  background: #5b4a63;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -257,23 +241,69 @@
   color: #fff;
 }
 
-.geralSubtotal {
-  /* Same size as the other summary cards' .cardValue, so it reads at a
-     glance as "one of those four numbers, just totalled here instead". */
-  font: var(--fs-kpi-value);
-  color: #fff;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.tarefasCard .ringInner {
+  background: #5b4a63;
 }
 
-.geralValue {
-  /* Deliberately its own size, bigger than the shared --fs-kpi-value used by
-     every other summary card — this is the one number meant to dominate. */
-  font: 700 30px Inter, sans-serif;
-  line-height: 1;
-  color: #fff;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.habitosCard .ringInner {
+  background: #4a6b63;
+}
+
+/* Marcos: white card; each check is its own chip (open, done or amber). */
+.marcosCard {
+  background: #fff;
+  border: 2px solid #ece4f0;
+}
+
+.marcosTitle {
+  color: #5b4a63;
+}
+
+.marcosCard[data-state='warn'] {
+  border-color: #e8b24a;
+  box-shadow: 0 0 0 3px rgba(232, 178, 74, 0.22);
+}
+
+.marcosCard[data-state='done'] {
+  border-color: #8fd9b6;
+  background: #f3fbf6;
+}
+
+.chips {
+  display: flex;
+  gap: 3px;
+  min-width: 0;
+}
+
+.chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 9.5px Inter, sans-serif;
+  padding: 3px 5px;
+  border-radius: 999px;
+  border: 1px solid #d9cde0;
+  background: #faf7fc;
+  color: #8a7f93;
+  cursor: default;
+}
+
+.chip b {
+  font-weight: 700;
+}
+
+.chip[data-state='done'] {
+  background: #e3f3ea;
+  border-color: #9fd3b8;
+  color: #2f7a57;
+}
+
+.chip[data-state='warn'] {
+  background: #fff1d6;
+  border-color: #e8b24a;
+  color: #9a6a00;
 }
 
 @media (max-width: 680px) {
@@ -309,16 +339,14 @@
     scroll-snap-align: start;
   }
 
-  .hojeCard {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 3px;
+  .bigCard {
+    flex: none;
+    width: 205px;
+    scroll-snap-align: start;
   }
 
-  .geralCard {
-    flex: none;
-    width: 118px;
-    scroll-snap-align: start;
+  .marcosCard {
+    width: 255px;
   }
 
   .saudeGroup {
