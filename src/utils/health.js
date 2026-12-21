@@ -102,6 +102,12 @@ function nightKey(t) {
   return dateKeySaoPaulo(new Date(t + SIX_HOURS_MS));
 }
 
+// Segments starting in this São Paulo window are daytime naps, not the
+// night's sleep — they'd drag the wake-up time into the afternoon, so they
+// are left out. The import (api/health-webhook.js) skips them too.
+const NAP_FROM_HOUR = 11;
+const NAP_TO_HOUR = 18;
+
 const ASLEEP_STAGES = ['deep', 'core', 'rem', 'asleep'];
 
 // When segments overlap (Watch + iPhone, or another sleep app, logging the
@@ -119,6 +125,8 @@ export function sleepNights(samples) {
   const byNight = new Map();
   for (const s of samples) {
     if (!s.end || !(s.unit in STAGE_PRIORITY)) continue;
+    const startHour = hourFloatSP(s.t);
+    if (startHour >= NAP_FROM_HOUR && startHour < NAP_TO_HOUR) continue;
     const key = nightKey(s.t);
     if (!byNight.has(key)) byNight.set(key, []);
     byNight.get(key).push(s);

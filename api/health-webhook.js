@@ -59,6 +59,18 @@ function workoutKind(raw) {
   return 'other';
 }
 
+// Daytime naps (segments that start between 11:00 and 18:00, São Paulo) are
+// not part of the night's sleep: they'd pull the wake-up time to the
+// afternoon. Ignored on import, and again on the dashboard (sleepNights).
+// Same window as NAP_FROM_HOUR / NAP_TO_HOUR in src/utils/health.js.
+const NAP_FROM_HOUR = 11;
+const NAP_TO_HOUR = 18;
+
+function isDaytimeNap(iso) {
+  const hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', hourCycle: 'h23', hour: '2-digit' }).format(new Date(iso)));
+  return hour >= NAP_FROM_HOUR && hour < NAP_TO_HOUR;
+}
+
 function sleepStage(raw) {
   const text = String(raw || '')
     .normalize('NFD')
@@ -186,7 +198,7 @@ export default async function handler(req, res) {
     if (type === 'sleep') {
       const stage = sleepStage(s?.value);
       const minutes = startAt && endAt ? (new Date(endAt) - new Date(startAt)) / 60000 : NaN;
-      if (!stage || !(minutes > 0)) {
+      if (!stage || !(minutes > 0) || isDaytimeNap(startAt)) {
         skipped++;
         continue;
       }
